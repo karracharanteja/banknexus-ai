@@ -30,6 +30,7 @@ from flask import (
     session,
 )
 from werkzeug.security import check_password_hash, generate_password_hash
+import tempfile
 
 # ---------------------------------------------------------------------------
 # App & Non-Secret AWS Configuration
