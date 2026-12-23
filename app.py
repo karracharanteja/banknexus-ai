@@ -35,7 +35,9 @@ from werkzeug.security import check_password_hash, generate_password_hash
 # App & Non-Secret AWS Configuration
 # ---------------------------------------------------------------------------
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-INSTANCE_DIR = os.path.join(BASE_DIR, "instance")
+# Vercel's deployed application directory is read-only.
+# /tmp is writable but ephemeral; use DynamoDB for persistent production data.
+INSTANCE_DIR = os.path.join(tempfile.gettempdir(), "banknexus-instance")
 DEMO_DATA_PATH = os.path.join(INSTANCE_DIR, "demo_data.json")
 os.makedirs(INSTANCE_DIR, exist_ok=True)
 
