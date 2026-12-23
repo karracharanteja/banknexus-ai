@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BANKNEXUS AI – Cloud Banking Analytics & Reporting on AWS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand" onclick="showView('home')">
+      <span class="brand-dot"></span>
+      <span>BANKNEXUS AI</span>
+    </div>
+    <nav class="nav-links" id="navLinks">
+      <button class="nav-btn active" data-view="home" onclick="showView('home')">Home</button>
+      <button class="nav-btn auth-only hidden" data-view="dashboard" onclick="showView('dashboard')">Dashboard</button>
+      <button class="nav-btn auth-only hidden" data-view="accounts" onclick="showView('accounts')">Accounts</button>
+      <button class="nav-btn auth-only hidden" data-view="transfers" onclick="showView('transfers')">Transfers</button>
+      <button class="nav-btn auth-only hidden" data-view="transactions" onclick="showView('transactions')">Transactions</button>
+      <button class="nav-btn auth-only hidden" data-view="fraud" onclick="showView('fraud')">Fraud & Risk</button>
+      <button class="nav-btn auth-only hidden" data-view="loans" onclick="showView('loans')">Loans</button>
+      <button class="nav-btn auth-only hidden" data-view="ai" onclick="showView('ai')">AI Assistant</button>
+      <button class="nav-btn" data-view="cloud" onclick="showView('cloud')">AWS Architecture</button>
+      <button class="nav-btn admin-only hidden" data-view="admin" onclick="showView('admin')">Admin</button>
+    </nav>
+    <div class="nav-right">
+      <span id="modeBadge" class="mode-badge">Local Demo</span>
+      <span id="userLabel" class="hidden" style="font-size:0.84rem;color:#cbd5e1;"></span>
+      <button id="loginBtn" class="btn btn-primary btn-sm" onclick="openAuthModal('login')">Sign In</button>
+      <button id="logoutBtn" class="btn btn-secondary btn-sm hidden" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view">
+      <div class="hero">
+        <canvas id="heroCanvas"></canvas>
+        <div class="hero-content">
+          <span class="hero-pill">AWS EC2 · DynamoDB · IAM · SNS</span>
+          <h1>Intelligent Cloud Banking Analytics &amp; Risk Monitoring</h1>
+          <p>
+            BANKNEXUS AI unifies customer accounts, real-time transaction analytics, rule-based
+            fraud detection, loan EMI planning, and automated SNS alerting in a secure cloud-native
+            architecture powered by Python Flask and Boto3.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="demoLogin('arjun.mehta@banknexus.ai','demo123')">Launch Customer Demo</button>
+            <button class="btn btn-purple" onclick="demoLogin('admin@banknexus.ai','admin123')">Launch Admin Demo</button>
+            <button class="btn btn-secondary" onclick="showView('cloud')">Explore AWS Architecture</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-4" id="publicStatsGrid">
+        <div class="glass"><div class="kpi-label">Total AUM</div><div class="kpi-val" id="pubAum">INR 0</div><div class="kpi-sub">Across active accounts</div></div>
+        <div class="glass"><div class="kpi-label">Transactions Monitored</div><div class="kpi-val" id="pubTxns">0</div><div class="kpi-sub">Real-time risk scored</div></div>
+        <div class="glass"><div class="kpi-label">Active Risk Alerts</div><div class="kpi-val" id="pubAlerts">0</div><div class="kpi-sub">SNS event triggered</div></div>
+        <div class="glass"><div class="kpi-label">Platform Availability</div><div class="kpi-val" id="pubUptime">99.98%</div><div class="kpi-sub">EC2 deployment ready</div></div>
+      </div>
+
+      <div class="grid-3">
+        <div class="glass">
+          <h3>Smart Fraud Detection</h3>
+          <p style="color:var(--text-secondary);font-size:0.9rem;margin-top:8px;">
+            Automated risk scoring flags high-value wires and suspicious counterparties, creating review workflows and firing Amazon SNS alerts.
+          </p>
+        </div>
+        <div class="glass">
+          <h3>Interactive Financial Analytics</h3>
+          <p style="color:var(--text-secondary);font-size:0.9rem;margin-top:8px;">
+            Visual cashflow comparisons, spending category breakdowns, downloadable CSV statements, and an AI assistant grounded in your live data.
+          </p>
+        </div>
+        <div class="glass">
+          <h3>Zero-Secret AWS Security</h3>
+          <p style="color:var(--text-secondary);font-size:0.9rem;margin-top:8px;">
+            Built with Boto3's default credential chain for EC2 IAM Instance Profiles. Automatically falls back to persistent Local Demo Mode offline.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD VIEW -->
+    <section id="view-dashboard" class="view hidden">
+      <div class="section-header">
+        <div>
+          <h2 id="dashGreeting">Financial Dashboard</h2>
+          <p style="color:var(--text-secondary);font-size:0.88rem;">Live overview of balances, cashflow, and risk posture</p>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-primary btn-sm" onclick="showView('transfers')">+ New Transfer</button>
+          <a class="btn btn-secondary btn-sm" href="/api/reports/export-csv">Export CSV</a>
+        </div>
+      </div>
+      <div class="grid-4">
+        <div class="glass"><div class="kpi-label">Total Balance</div><div class="kpi-val" id="kpiBalance">INR 0</div><div class="kpi-sub" id="kpiAccCount">0 Accounts</div></div>
+        <div class="glass"><div class="kpi-label">Total Deposits</div><div class="kpi-val" id="kpiDeposits" style="color:#6ee7b7;">INR 0</div><div class="kpi-sub">Inflows</div></div>
+        <div class="glass"><div class="kpi-label">Total Outflows</div><div class="kpi-val" id="kpiWithdrawals" style="color:#fda4af;">INR 0</div><div class="kpi-sub">Withdrawals &amp; Transfers</div></div>
+        <div class="glass"><div class="kpi-label">Open Fraud Alerts</div><div class="kpi-val" id="kpiAlerts" style="color:#fcd34d;">0</div><div class="kpi-sub">Requires review</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="glass">
+          <h3 style="margin-bottom:12px;">Inflow vs Outflow Analytics</h3>
+          <canvas id="cashflowChart" height="220"></canvas>
+        </div>
+        <div class="glass">
+          <h3 style="margin-bottom:12px;">Transaction Volume by Category</h3>
+          <canvas id="categoryChart" height="220"></canvas>
+        </div>
+      </div>
+      <div class="glass">
+        <div class="section-header">
+          <h3>Recent Transactions</h3>
+          <button class="btn btn-secondary btn-sm" onclick="showView('transactions')">View All</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Category</th><th>Counterparty</th><th>Amount</th><th>Risk</th><th>Status</th></tr></thead>
+            <tbody id="recentTxnBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACCOUNTS VIEW -->
+    <section id="view-accounts" class="view hidden">
+      <div class="section-header"><h2>Account Management</h2></div>
+      <div class="grid-3" id="accountsGrid"></div>
+      <div class="glass">
+        <h3 style="margin-bottom:14px;">Open New Demo Account</h3>
+        <form id="createAccountForm" class="form-grid">
+          <div class="field"><label>Account Type</label>
+            <select name="account_type">
+              <option>Savings</option><option>Checking</option><option>Fixed Deposit</option><option>Business</option>
+            </select>
+          </div>
+          <div class="field"><label>Branch</label><input name="branch" value="Mumbai HQ - BKC" required /></div>
+          <div class="field"><label>Initial Deposit (INR)</label><input name="initial_deposit" type="number" min="0" value="25000" required /></div>
+          <div class="field" style="justify-content:flex-end;"><button class="btn btn-primary" type="submit">Create Account</button></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TRANSFERS VIEW -->
+    <section id="view-transfers" class="view hidden">
+      <div class="section-header"><h2>Fund Transfer &amp; Risk Screening</h2></div>
+      <div class="grid-2">
+        <div class="glass">
+          <h3 style="margin-bottom:14px;">Initiate Transaction</h3>
+          <form id="transferForm">
+            <div class="field"><label>Transaction Type</label>
+              <select name="type" id="txType">
+                <option value="transfer">Fund Transfer</option>
+                <option value="withdrawal">Withdrawal</option>
+                <option value="deposit">Deposit</option>
+              </select>
+            </div>
+            <div class="field"><label>Source Account</label><select name="from_account_id" id="fromAccountSelect" required></select></div>
+            <div class="field"><label>Destination Account (Optional for internal)</label><input name="to_account_number" placeholder="e.g. BNX-7734-9002-01" /></div>
+            <div class="field"><label>Counterparty / Beneficiary</label><input name="counterparty" placeholder="e.g. Offshore Digital Exchange" required /></div>
+            <div class="form-grid">
+              <div class="field"><label>Category</label>
+                <select name="category">
+                  <option>Wire Transfer</option><option>Salary</option><option>Housing</option><option>Investments</option><option>Shopping</option><option>Travel</option><option>High-Value Transfer</option>
+                </select>
+              </div>
+              <div class="field"><label>Amount (INR)</label><input name="amount" type="number" step="0.01" min="1" placeholder="10000" required /></div>
+            </div>
+            <div class="field"><label>Description</label><input name="description" placeholder="Purpose of transaction" /></div>
+            <button class="btn btn-primary" type="submit" style="width:100%;">Execute &amp; Screen Transaction</button>
+          </form>
+        </div>
+        <div class="glass">
+          <h3>Risk Engine Rules</h3>
+          <p style="color:var(--text-secondary);font-size:0.9rem;margin:10px 0 16px;">
+            Every transaction is evaluated in real time by the backend rule engine before persisting to DynamoDB/JSON:
+          </p>
+          <ul style="margin-left:18px;color:#cbd5e1;font-size:0.9rem;display:grid;gap:10px;">
+            <li><strong>Amount &ge; INR 150,000:</strong> +55 Risk Score (High-value threshold)</li>
+            <li><strong>Amount &ge; INR 75,000:</strong> +30 Risk Score (Elevated value)</li>
+            <li><strong>Watchlist Keywords:</strong> <em>offshore, unknown, crypto, exchange</em> (+35 Score)</li>
+            <li><strong>Score &ge; 65:</strong> Automatically creates a Fraud Alert &amp; triggers Amazon SNS notification</li>
+          </ul>
+          <div style="margin-top:18px;padding:12px;border-radius:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);font-size:0.84rem;color:#fcd34d;">
+            Tip: Try transferring INR 160,000 to "Offshore Crypto Desk" to watch the live Fraud Alert and SNS notification fire!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRANSACTIONS VIEW -->
+    <section id="view-transactions" class="view hidden">
+      <div class="section-header">
+        <h2>Transaction History</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input id="txnSearch" placeholder="Search counterparty or ID..." oninput="renderTransactions()" style="background:rgba(4,8,20,0.8);border:1px solid var(--glass-border);color:#fff;padding:8px 12px;border-radius:8px;" />
+          <select id="txnStatusFilter" onchange="renderTransactions()" style="background:rgba(4,8,20,0.8);border:1px solid var(--glass-border);color:#fff;padding:8px 12px;border-radius:8px;">
+            <option value="">All Status</option><option value="Completed">Completed</option><option value="Flagged">Flagged</option>
+          </select>
+          <a class="btn btn-primary btn-sm" href="/api/reports/export-csv">Download CSV</a>
+        </div>
+      </div>
+      <div class="glass table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Timestamp</th><th>Type</th><th>Category</th><th>Counterparty</th><th>Amount</th><th>Risk</th><th>Status</th></tr></thead>
+          <tbody id="fullTxnBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FRAUD VIEW -->
+    <section id="view-fraud" class="view hidden">
+      <div class="section-header"><h2>Smart Fraud Detection &amp; Investigation</h2></div>
+      <div class="glass table-wrap">
+        <table>
+          <thead><tr><th>Alert ID</th><th>Txn ID</th><th>Risk</th><th>Severity</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="fraudBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- LOANS VIEW -->
+    <section id="view-loans" class="view hidden">
+      <div class="section-header"><h2>Loan Management &amp; EMI Calculator</h2></div>
+      <div class="grid-2">
+        <div class="glass">
+          <h3 style="margin-bottom:14px;">Apply for a Loan</h3>
+          <form id="loanForm">
+            <div class="field"><label>Loan Type</label>
+              <select name="loan_type" id="loanType" onchange="updateEmiPreview()">
+                <option value="Home Loan">Home Loan (8.4%)</option>
+                <option value="EV Auto Loan">EV Auto Loan (8.9%)</option>
+                <option value="Business Loan">Business Loan (9.8%)</option>
+                <option value="Personal Loan">Personal Loan (10.9%)</option>
+              </select>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>Principal (INR)</label><input name="principal" id="loanPrincipal" type="number" min="10000" value="500000" oninput="updateEmiPreview()" required /></div>
+              <div class="field"><label>Tenure (Months)</label><input name="tenure_months" id="loanTenure" type="number" min="6" value="36" oninput="updateEmiPreview()" required /></div>
+            </div>
+            <div class="field"><label>Purpose</label><input name="purpose" placeholder="e.g. Home renovation" required /></div>
+            <div style="padding:12px;border-radius:10px;background:rgba(34,211,238,0.1);border:1px solid rgba(34,211,238,0.28);margin-bottom:14px;">
+              Estimated Monthly EMI: <strong id="emiPreview" style="color:var(--accent-cyan);">INR 15,785.00</strong>
+            </div>
+            <button class="btn btn-primary" type="submit" style="width:100%;">Submit Loan Application</button>
+          </form>
+        </div>
+        <div class="glass">
+          <h3 style="margin-bottom:14px;">Loan Applications</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Type</th><th>Principal</th><th>EMI</th><th>Status</th></tr></thead>
+              <tbody id="loansBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI ASSISTANT VIEW -->
+    <section id="view-ai" class="view hidden">
+      <div class="section-header"><h2>AI Financial Assistant</h2></div>
+      <div class="glass">
+        <div class="chat-box" id="chatBox">
+          <div class="msg msg-ai">Hello! I'm the BANKNEXUS AI Assistant. Ask me about your <strong>balance</strong>, <strong>top spending</strong>, <strong>fraud alerts</strong>, or <strong>AWS architecture</strong>.</div>
+        </div>
+        <form id="chatForm" class="chat-input-row">
+          <input id="chatInput" placeholder="Ask a question about your banking data..." required style="background:rgba(4,8,20,0.8);border:1px solid var(--glass-border);color:#fff;padding:11px 14px;border-radius:10px;" />
+          <button class="btn btn-primary" type="submit">Ask AI</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- AWS ARCHITECTURE & SNS VIEW -->
+    <section id="view-cloud" class="view hidden">
+      <div class="section-header"><h2>AWS Cloud Banking Architecture</h2></div>
+      <div class="glass" style="margin-bottom:20px;">
+        <h3>Reference Deployment Flow</h3>
+        <div class="arch-flow">
+          <div class="arch-node"><h4>Client Browser</h4><p>HTML5, CSS3, JS, Chart.js</p></div>
+          <div class="arch-arrow">&rarr;</div>
+          <div class="arch-node"><h4>Amazon EC2</h4><p>Flask + Gunicorn + Boto3</p></div>
+          <div class="arch-arrow">&rarr;</div>
+          <div class="arch-node"><h4>AWS IAM Role</h4><p>Instance Profile (Zero Keys)</p></div>
+          <div class="arch-arrow">&rarr;</div>
+          <div class="arch-node"><h4>Amazon DynamoDB</h4><p>6 NoSQL Tables</p></div>
+          <div class="arch-arrow">&rarr;</div>
+          <div class="arch-node"><h4>Amazon SNS</h4><p>Risk &amp; Txn Alerts</p></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="glass">
+          <h3 style="margin-bottom:10px;">Least-Privilege IAM Policy</h3>
+          <pre class="code-block">{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:Scan",
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DescribeTable"
+      ],
+      "Resource": "arn:aws:dynamodb:*:*:table/BankNexus*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["sns:Publish"],
+      "Resource": "arn:aws:sns:*:*:banknexus-alerts"
+    }
+  ]
+}</pre>
+        </div>
+        <div class="glass">
+          <h3 style="margin-bottom:10px;">SNS Notification Log</h3>
+          <div id="notifLog" style="max-height:280px;overflow-y:auto;display:grid;gap:10px;">
+            <p style="color:var(--text-secondary);font-size:0.86rem;">Sign in to view live transaction and fraud SNS alerts.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN VIEW -->
+    <section id="view-admin" class="view hidden">
+      <div class="section-header"><h2>Admin Operations Center</h2></div>
+      <div class="grid-2">
+        <div class="glass">
+          <h3 style="margin-bottom:12px;">Registered Customers</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>KYC</th></tr></thead>
+              <tbody id="adminCustomersBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="glass">
+          <h3 style="margin-bottom:12px;">Pending Loan Approvals</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Loan ID</th><th>Type</th><th>Amount</th><th>Status</th><th>Decision</th></tr></thead>
+              <tbody id="adminLoansBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- AUTH MODAL -->
+  <div id="authModal" class="modal-backdrop hidden">
+    <div class="glass modal-card">
+      <div class="section-header" style="margin-bottom:12px;">
+        <h3 id="authTitle">Sign In to BANKNEXUS AI</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeAuthModal()">&times;</button>
+      </div>
+      <form id="authForm">
+        <div class="field hidden" id="nameField"><label>Full Name</label><input id="authName" placeholder="Your full name" /></div>
+        <div class="field"><label>Email</label><input id="authEmail" type="email" value="arjun.mehta@banknexus.ai" required /></div>
+        <div class="field"><label>Password</label><input id="authPassword" type="password" value="demo123" required /></div>
+        <button class="btn btn-primary" type="submit" style="width:100%;margin-top:6px;" id="authSubmitBtn">Sign In</button>
+      </form>
+      <div style="margin-top:12px;display:flex;justify-content:space-between;font-size:0.82rem;color:var(--text-secondary);">
+        <a href="#" style="color:var(--accent-cyan);" onclick="toggleAuthMode();return false;" id="authToggleLink">Create new account</a>
+        <span>Admin: admin@banknexus.ai / admin123</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/js/script.js"></script>
+</body>
+</html>
